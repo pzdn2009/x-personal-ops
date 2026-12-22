@@ -1,0 +1,11 @@
+{
+  "name": "x-personal-ops",
+  "version": "0.1.2",
+  "description": "Chinese or English X reports for DeepSeek Harness",
+  "license": "MIT",
+  "type": "module",
+  "main": "./deepseek.mjs",
+  "engines": {"dsh": ">=0.2.2-rc.5 <0.3.0"},
+  "dsh": {"bundle": {"patch": "./cordis.patch.yml"}},
+  "files": ["deepseek.mjs", "cordis.patch.yml", "skills/x-daily-report/SKILL.md", "skills/x-daily-report/requirements.txt", "skills/x-daily-report/scripts/*.py", "skills/x-daily-report/assets/zh.json"]
+}

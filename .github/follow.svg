@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="196" height="30" viewBox="0 0 196 30" role="img" aria-label="Follow @KolemaTech">
+  <rect x=".5" y=".5" width="195" height="29" rx="7" fill="#201C1B" stroke="#988673" stroke-opacity=".22"/>
+  <path fill="#FF7542" d="M10 7h5.4l4.7 6.2L25.4 7h2.2L21 14.6l6.7 8.9h-5.5l-5-6.7-5.8 6.7H9.1l7.1-8.1zm3.1 1.6 10 13.3h2L15 8.6z"/>
+  <text x="108.5" y="19.6" font-family="Verdana,Arial,'PingFang SC','Noto Sans CJK SC',sans-serif" font-weight="600" font-size="13" text-anchor="middle" fill="#FFF4DD">Follow @KolemaTech</text>
+</svg>

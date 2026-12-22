@@ -1,0 +1,8 @@
+{
+  "name": "x-personal-ops",
+  "version": "0.1.2",
+  "description": "Generate Chinese or English X reports with profile colors and local history.",
+  "author": {"name": "pzdn2009"},
+  "license": "MIT",
+  "repository": "https://github.com/pzdn2009/x-personal-ops"
+}

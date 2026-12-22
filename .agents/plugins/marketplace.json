@@ -1,0 +1,10 @@
+{
+  "name": "x-personal-ops-local",
+  "interface": {"displayName": "X Personal Ops"},
+  "plugins": [{
+    "name": "x-personal-ops",
+    "source": {"source": "local", "path": "./"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}

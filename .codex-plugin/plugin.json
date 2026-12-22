@@ -1,0 +1,7 @@
+{
+  "name": "x-personal-ops",
+  "version": "0.1.2",
+  "description": "Generate Chinese or English X reports with profile colors and local history.",
+  "skills": "./skills/",
+  "license": "MIT"
+}

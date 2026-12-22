@@ -1,0 +1,10 @@
+{
+  "name": "x-personal-ops-local",
+  "owner": {"name": "pzdn2009"},
+  "description": "X Personal Ops",
+  "plugins": [{
+    "name": "x-personal-ops",
+    "source": "./",
+    "description": "Chinese or English X reports"
+  }]
+}

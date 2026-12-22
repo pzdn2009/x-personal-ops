@@ -1,0 +1,4 @@
+interface:
+  display_name: "X Daily Report"
+  short_description: "Create X reports in Chinese or English using profile colors and local history"
+  default_prompt: "Use $x-daily-report to create today's X report with my avatar and bio, then compare it with my last snapshot."

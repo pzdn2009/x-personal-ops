@@ -1,0 +1,100 @@
+{
+  "themes": {
+    "health": {
+      "alias": "健康",
+      "terms": "健康|医学|训练|运动"
+    },
+    "tech": {
+      "alias": "科技",
+      "terms": "科技|技术|开发|编程|智能"
+    },
+    "education": {
+      "alias": "教育",
+      "terms": "教育|教学|学习|数学"
+    },
+    "reading": {
+      "alias": "阅读",
+      "terms": "佛|修行|禅|读书|阅读|诗|文学"
+    },
+    "investing": {
+      "alias": "投资",
+      "terms": "投资|理财|指数|定投|财富|金融"
+    },
+    "general": {
+      "alias": "日常",
+      "terms": ""
+    }
+  },
+  "units": "万亿",
+  "labels": {
+    "Impressions": "曝光",
+    "Daily impressions": "当天曝光",
+    "Replies received": "收到回复",
+    "Followers": "粉丝总数",
+    "Net today": "当日净增",
+    "Following  ": "正在关注  ",
+    "{days}-day overview": "{days} 天账号概览",
+    "New follows  ": "新增关注  ",
+    "Unfollows  ": "取关  ",
+    "Since ": "对比 ",
+    "~": "约 ",
+    "Change since last snapshot": "两次记录的变化",
+    "First snapshot": "首次记录",
+    "Following": "关注数",
+    "Previous  ": "此前  ",
+    "Future reports will compare follower and following counts.": "下次记录时可对比粉丝数和关注数的变化。",
+    "Audience": "粉丝构成",
+    "Verified  ": "认证占比  ",
+    "Verified": "认证粉丝",
+    "Active · 24h": "活跃粉丝 · 24h",
+    "Verified Home impressions · 90d": "近 90 天认证首页曝光",
+    "Excl. replies": "不含回复",
+    "Views": "浏览",
+    "Replies": "回复",
+    "Likes": "点赞",
+    "Reposts": "转帖",
+    "Unpinned posts  /  {n}": "非置顶帖样本  /  {n} 条",
+    "Lifetime totals for this sample": "单帖累计计数合计",
+    "Public profile snapshot": "公开主页快照",
+    "Post views and daily account impressions cover different periods.": "单帖累计浏览量与当日账号曝光的统计范围不同。",
+    "New follows and unfollows require account analytics.": "新增和取关人数仅在账号后台可见。",
+    "Pinned separately   ": "置顶帖另计   ",
+    "X  /  Public profile": "X  公开账号观察",
+    "X  /  Account overview": "X  账号概览",
+    "X  /  Daily report": "X  每日战报",
+    "Source: supplied analytics screenshots": "数据来自所提供的后台截图",
+    "As of ~": "截至约 ",
+    "As of ": "截至 ",
+    "Engagements": "互动次数",
+    "Engagement rate": "互动率",
+    "Profile visits": "主页访问",
+    "Bookmarks": "收藏",
+    "Shares": "分享",
+    "Posts": "发布主帖",
+    "Replies sent": "发出回复",
+    "All followers": "全部粉丝",
+    "Net follows": "当日净增",
+    "Impressions by day": "每日曝光",
+    "Source: X Analytics CSV": "来源  X 后台 CSV",
+    "Account activity": "账号动态"
+  },
+  "csv_headers": {
+    "日期": "date",
+    "曝光量": "impressions",
+    "曝光次数": "impressions",
+    "展示次数": "impressions",
+    "新增关注": "follows",
+    "新关注者": "follows",
+    "取消关注": "unfollows",
+    "取关": "unfollows",
+    "个人资料访问次数": "profile_visits",
+    "主页访问": "profile_visits",
+    "互动次数": "engagements",
+    "点赞": "likes",
+    "喜欢": "likes",
+    "回复": "replies_received",
+    "转帖": "reposts",
+    "发布帖子": "posts",
+    "用户名": "handle"
+  }
+}
