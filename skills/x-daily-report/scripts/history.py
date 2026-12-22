@@ -106,7 +106,7 @@ def archive(data, root, avatar, font, render):
     theme = theme_id(data.get("theme"))
     if theme and theme not in THEMES:
         raise ValueError("Unknown theme")
-    if avatar or not old or theme or data.get("bio"):
+    if avatar or old.get("edition") != 2 or theme or data.get("bio"):
         category = theme or (old.get("theme") if not data.get("bio") else None)
         style = identity(data.get("bio", ""), portrait, category)
     else:
@@ -121,8 +121,9 @@ def archive(data, root, avatar, font, render):
     elif mode == "public":
         record.update({k:data[k] for k in ("sample","pinned") if k in data})
     else:
-        if "verified" in data:
-            record["verified"] = data["verified"]
+        for key in ("verified", "verified_goal"):
+            if key in data:
+                record[key] = data[key]
         record["day"].update({k:data["day"][k] for k in DAY_FIELDS if k in data["day"]})
         if "rewards" in data:
             record["rewards"] = {k:data["rewards"][k] for k in ("verified_home_90d","target") if k in data["rewards"]}

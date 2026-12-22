@@ -1,7 +1,7 @@
 {
   "name": "x-personal-ops",
-  "version": "0.1.2",
-  "description": "Chinese or English X reports for DeepSeek Harness",
+  "version": "0.2.0",
+  "description": "Chinese or English X reports with reusable account designs for DeepSeek Harness",
   "license": "MIT",
   "type": "module",
   "main": "./deepseek.mjs",

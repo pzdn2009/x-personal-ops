@@ -1,4 +1,5 @@
 import csv
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -8,7 +9,7 @@ from PIL import Image
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/x-daily-report/scripts"))
 from report import render, validate, diff, fmt
 from history import archive, read
-from style import identity, ZH
+from style import identity, ZH, portrait_id
 from overview import overview
 
 
@@ -48,7 +49,8 @@ class ReportTests(unittest.TestCase):
         Image.new("RGB", (200, 250), "#214BC1").save(photo)
         first = self.run_report(avatar=photo, bio="health", topics="Fitness")
         self.assertEqual(first["style"]["motif"], "pulse")
-        self.assertNotEqual(first["style"]["ink"], identity("health")["ink"])
+        self.assertNotEqual(first["style"]["accent"], identity("health")["accent"])
+        self.assertEqual(first["style"]["ink"], identity("health")["ink"])
         self.assertNotIn("bio", first)
         self.assertEqual(first["style"], self.run_report()["style"])
         self.assertEqual(self.run_report(bio="technology")["style"]["motif"], "grid")
@@ -133,6 +135,79 @@ class ReportTests(unittest.TestCase):
         cols = [next(k for k,v in ZH["csv_headers"].items() if v == key) for key in ("date", "impressions")]
         export.write_text(",".join(cols) + "\n2026/01/01,12", encoding="utf-8")
         self.assertEqual(overview(export, "one")["day"]["impressions"], 12)
+
+    def test_poster_and_legacy_style(self):
+        data = dict(self.data, mode="personal", verified=19, verified_goal=15,
+                    previous={"as_of":"2026-01-01T12:00+08:00","verified":15,"followers":18},
+                    rewards={"verified_home_90d":"1K","target":500000},
+                    day=dict(self.data["day"], follows=5, unfollows=2, posts=1))
+        for lang in ("zh", "en"):
+            image = render(dict(data, lang=lang), style={"theme":"tech","paper":"#111113"})
+            self.assertEqual(image.getpixel((10,10)), (255,249,237))
+            self.assertEqual(image.getpixel((10,2900)), (18,20,22))
+            self.assertEqual(image.getpixel((900,1772)), (32,119,88))
+            self.assertEqual(image.getpixel((900,1587)), (169,155,129))
+        with self.assertRaises(ValueError):
+            validate(dict(data, verified_goal=-1))
+
+    def test_account_art_is_private_and_dynamic(self):
+        folder = self.root / "example/design"
+        folder.mkdir(parents=True)
+        path = folder / "public-zh.json"
+        avatar = self.root / "avatar.png"
+        Image.new("RGB", (120,120), "red").save(avatar)
+        art = dict(handle="Example", portrait=portrait_id(avatar), labels=[
+            dict(text="{followers}",x=130,y=150,size=72,width=340,color="#ffff00",slant=.1,angle=5)])
+        path.write_text(json.dumps(art))
+        Image.new("RGB", (2400,3000), "#112233").save(path.with_suffix(".png"))
+        first = render(self.data, avatar, designs=self.root)
+        next_image = render(dict(self.data, followers=83), avatar, designs=self.root)
+        self.assertEqual(first.getpixel((0,0)),(17,34,51))
+        region = (100,100,1300,800)
+        self.assertNotEqual(first.crop(region).tobytes(), next_image.crop(region).tobytes())
+        for change in (dict(handle="another"),dict(lang="en"),dict(mode="personal")):
+            other = render(dict(self.data, **change), avatar, designs=self.root)
+            self.assertNotEqual(other.getpixel((0,0)), (17,34,51))
+        Image.new("RGB",(120,120),"blue").save(avatar)
+        with self.assertRaisesRegex(ValueError,"Avatar changed"):
+            render(self.data, avatar, designs=self.root)
+        art["handle"] = "wrong"
+        path.write_text(json.dumps(art))
+        with self.assertRaisesRegex(ValueError,"different account"):
+            render(self.data, avatar, designs=self.root)
+
+    def test_first_design_and_offline_reuse(self):
+        from style import save_design
+        avatar = self.root / "avatar.png"
+        Image.new("RGB", (200,200), "orange").save(avatar)
+        args = (self.root, self.data, avatar, "Sunny and open", Image.new("RGB", (2400,3000), "#13afe3"),
+                [dict(text="{followers}", x=60, y=80, size=44, width=460, color="black", font="serif")])
+        def draw(**fields):
+            return render(dict(self.data, **fields), designs=self.root, require_design=True)
+        with self.assertRaisesRegex(ValueError, "Design missing"):
+            draw()
+        spec = save_design(*args)
+        self.assertEqual(read(spec)["brief"], "Sunny and open")
+        with self.assertRaises(FileExistsError):
+            save_design(*args)
+        first = draw()
+        avatar.unlink()
+        later = draw(handle="example", followers=54, bio="Changed")
+        self.assertEqual(later.getpixel((0,0)), first.getpixel((0,0)))
+        self.assertNotEqual(first.crop((0,0,900,400)).tobytes(), later.crop((0,0,900,400)).tobytes())
+        for change in (dict(lang="en"),dict(mode="personal"),dict(handle="Other")):
+            with self.assertRaisesRegex(ValueError, "Design missing"):
+                draw(**change)
+
+    def test_sample_totals(self):
+        from report import sample_values
+        rows = [dict(id="12", date="2026-01-01", likes=0, replies=3),
+                dict(id="13", date="2025-12-30", likes=10)]
+        validate(dict(self.data, sample=rows, pinned=dict(id="14", likes=100)))
+        self.assertEqual(sample_values(rows), dict(sample_count="2", sample_likes="10",
+                                                   sample_dates="2025.12.30 – 2026.01.01"))
+        with self.assertRaises(ValueError):
+            validate(dict(self.data, sample=[dict(id="12", date="2026-01-02")]))
 
     def test_boundaries(self):
         for overrides in [dict(example=True), dict(demo=True), dict(handle="../escape"), dict(verified=1),

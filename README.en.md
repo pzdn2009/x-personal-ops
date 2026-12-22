@@ -7,7 +7,7 @@
   <a href="https://github.com/pzdn2009/x-personal-ops"><img src=".github/star.svg" alt="Star on GitHub"></a>
 </p>
 
-Create a Chinese or English X report using your own avatar and profile colors.
+The assistant designs your first report from your avatar and bio. Future reports reuse that design in the same local archive. Choose Chinese or English each time.
 
 ## Install
 

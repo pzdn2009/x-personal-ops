@@ -1,5 +1,6 @@
 """Local visual identity. No external services or inference about the person."""
 import colorsys
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -39,7 +40,7 @@ def identity(bio, avatar=None, theme=None):
     category = theme_id(theme) or next(k for k, (pattern, _, _) in THEMES.items()
                              if re.search(pattern, bio, re.I) or re.search(ZH["themes"][k]["terms"], bio))
     _, hue, motif = THEMES[category]
-    h, paper_h = hue / 360, hue / 360
+    h = hue / 360
     dark = False
     if avatar:
         small = photo(avatar).resize((96, 96))
@@ -47,10 +48,8 @@ def identity(bio, avatar=None, theme=None):
         base.paste(small, mask=small.getchannel("A"))
         # Use relative image coverage, so a small black outline does not trigger dark mode.
         dark = sum(max(pixel) < 80 for pixel in base.getdata()) > .48 * base.width * base.height
-        palette = base.quantize(16).convert("RGB").getcolors()
         def hls(rgb):
             return colorsys.rgb_to_hls(*(v/255 for v in rgb))
-        paper_h = hls(max(palette)[1])[0]
         bins = {}
         for rgb in base.getdata():
             color, light, sat = hls(rgb)
@@ -61,32 +60,88 @@ def identity(bio, avatar=None, theme=None):
                   for group in bins.values() if len(group) > 95]
         if ranked:
             h = max(ranked)[1]
-    if dark:
-        return dict(theme=category, motif=motif, dark=True, ink="#FFF9EE",
-                    accent=hexcolor(h,.99,.59), soft=hexcolor(h,.12,.153),
-                    paper="#111113", light=hexcolor(h,.97,.69))
-    return dict(theme=category, motif=motif, ink=hexcolor(h,.54,.155),
-                accent=hexcolor(h,.63,.337), soft=hexcolor(h,.42,.913),
-                paper=hexcolor(paper_h,.30,.972), light=hexcolor(h,.87,.835))
+    # The portrait controls the highlights, while contrast stays constant across accounts.
+    return dict(theme=category, motif=motif, dark=dark, edition=2, paper="#FFF9ED",
+                ink="#121416", accent=hexcolor(h, .99, .49),
+                deep=hexcolor(h, .97, .31 if not .12 < h < .55 else .22),
+                soft=hexcolor(h, .98, .899), light="#92E5B9")
 
 
-def motif(draw, kind, x, y, color):
-    def line(coords):
-        draw.line([(2*(x+a), 2*(y+b)) for a,b in coords], fill=color, width=6, joint="curve")
-    if kind == "pulse":
-        line([(0,24),(36,24),(47,12),(62,42),(77,0),(91,24),(138,24)])
-    elif kind == "book":
-        line([(0,0),(43,11),(86,0),(86,32),(43,43),(0,32),(0,0)])
-        line([(43,11),(43,43)])
-    elif kind == "bars":
-        for i in range(6):
-            line([(i*16,42),(i*16,37-7*i)])
-    elif kind == "grid":
-        for i in range(6):
-            for j in range(3):
-                a,b = x+i*20, y+j*16
-                draw.rectangle((a*2,b*2,a*2+10,b*2+10), fill=color)
-    else:
-        for i in range(4):
-            a = (x+i*22)*2
-            draw.ellipse((a,y*2,a+82,y*2+82),outline=color,width=4)
+def spark(draw, x, y, radius, color):
+    """Four concave arcs meeting at the tips of a print-style star."""
+    from math import cos, sin, pi
+    points = []
+    for sx, sy in ((1,-1),(1,1),(-1,1),(-1,-1)):
+        for i in range(21):
+            angle = (20-i if sx == sy else i) * pi / 40
+            points.append((round(x + sx * radius * (1-cos(angle))),
+                           round(y + sy * radius * (1-sin(angle)))))
+    draw.polygon(points, fill=color)
+
+def portrait_id(path):
+    """Fingerprint the normalized image, including cached PNG copies."""
+    return hashlib.sha256(photo(path).tobytes()).hexdigest()
+
+
+def design_path(root, data):
+    handle = data["handle"].lstrip("@").lower()
+    mode, lang = data.get("mode", "personal"), data.get("lang", "zh")
+    if not re.fullmatch("[a-z0-9_]{1,15}", handle) or mode not in ("personal", "public", "period", "csv") or lang not in ("zh", "en"):
+        raise ValueError("Invalid design target")
+    path = Path(root).expanduser().resolve() / handle / "design" / f"{mode}-{lang}.json"
+    if path.resolve() != path:
+        raise ValueError("Use a local design folder without symlinks")
+    return path
+
+
+def save_design(root, data, avatar, brief, background, labels):
+    """Persist the agent's first composition without replacing an existing variant."""
+    spec = design_path(root, data)
+    art = spec.with_suffix(".png")
+    if not brief.strip() or background.size != (2400, 3000) or not 1 <= len(labels) <= 96:
+        raise ValueError("Provide a design brief, a 2400 x 3000 image and live labels")
+    layout = dict(handle=data["handle"], portrait=portrait_id(avatar), brief=brief, labels=labels)
+    layout["defaults"] = {k: data[k] for k in ("name", "name_en", "topics", "topics_en") if data.get(k)}
+    body = json.dumps(layout, ensure_ascii=False, indent=2).encode("utf-8")
+    if len(body) > 65536:
+        raise ValueError("Shorten the design specification")
+    spec.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if spec.exists() or art.exists():
+        raise FileExistsError("Reuse the saved account design")
+    with art.open("xb") as f:
+        try:
+            background.convert("RGB").save(f, "PNG")
+            with spec.open("xb") as out:
+                out.write(body)
+        except BaseException:
+            art.unlink()
+            raise
+    return spec
+
+
+def account_art(root, data, avatar, required=False):
+    """Only read the target's local, non-executable layout for this mode and language."""
+    spec = design_path(root, data)
+    handle = data["handle"].lstrip("@").lower()
+    if not spec.exists():
+        if required:
+            raise ValueError(f"Design missing at {spec}. Follow the skill's first-use workflow")
+        return None
+    if spec.resolve() != spec or spec.stat().st_size > 65536:
+        raise ValueError("Check the local design path and size")
+    layout = json.loads(spec.read_text(encoding="utf-8"))
+    if layout["handle"].lstrip("@").lower() != handle:
+        raise ValueError("The design belongs to a different account")
+    if avatar and layout["portrait"] != portrait_id(avatar):
+        raise ValueError("Avatar changed. Review the account design before rendering")
+    if layout.get("base") == "editorial":
+        return None
+    if not layout.get("labels"):
+        raise ValueError("The design needs live labels")
+    art = spec.with_suffix(".png")
+    if art.resolve() != art:
+        raise ValueError("Use a local PNG in the design folder")
+    with Image.open(art, formats=["PNG"]) as bg:
+        if bg.size != (2400, 3000):
+            raise ValueError("Use a 2400 x 3000 account background")
+        return bg.convert("RGB"), layout["labels"], layout.get("defaults", {})

@@ -7,7 +7,7 @@
   <a href="https://github.com/pzdn2009/x-personal-ops"><img src=".github/star.svg" alt="Star on GitHub"></a>
 </p>
 
-把你的 X 数据做成一张战报，跟随头像配色，每次选中文或英文。
+首次使用时，AI 会根据账号头像和简介设计战报。以后在同一存档里自动沿用，每次可选中文或英文。
 
 ## 一句话安装
 
